@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reports - Expense Tracker</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="navbar">
+    <div>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/expenses">Expenses</a>
+        <a href="/budgets">Budgets</a>
+        <a href="/reports">Reports</a>
+    </div>
+    <div>
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <h2>Monthly Report</h2>
+
+    <div class="card">
+        <form method="get" action="/reports">
+            <div class="form-group">
+                <label>Select Month</label>
+                <input type="month" name="month" value="{{ month }}">
+            </div>
+            <button type="submit">Generate Report</button>
+        </form>
+    </div>
+
+    <div class="summary-box">
+        <div class="summary-item">
+            <p>Total Spent</p>
+            <h3>Rs. {{ "%.2f"|format(total_spent) }}</h3>
+        </div>
+        <div class="summary-item">
+            <p>Total Budget</p>
+            <h3>Rs. {{ "%.2f"|format(total_budget) }}</h3>
+        </div>
+        <div class="summary-item">
+            <p>Remaining</p>
+            <h3>Rs. {{ "%.2f"|format(remaining) }}</h3>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Spending Trend by Category</h3>
+
+        {% if breakdown|length == 0 %}
+        <p>No data for this month.</p>
+        {% endif %}
+
+        {% for item in breakdown %}
+        <div class="bar-row">
+            <div class="bar-label">{{ item.category }}</div>
+            <div class="bar-track">
+                <div class="bar-fill{% if item.is_over %} over{% endif %}" style="width: {{ item.percent }}%"></div>
+            </div>
+            <div class="bar-amounts">{{ "%.2f"|format(item.spent) }} / {{ "%.2f"|format(item.budget) }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h3>All Expenses This Month</h3>
+        <table>
+            <thead>
+                <tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td>{{ expense.date }}</td>
+                    <td>{{ expense.category }}</td>
+                    <td>{{ expense.description }}</td>
+                    <td>{{ "%.2f"|format(expense.amount) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
